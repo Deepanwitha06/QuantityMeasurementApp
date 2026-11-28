@@ -716,4 +716,157 @@ class QuantityMeasurementAppTest {
         assertEquals(2.0, result.getValue(), 1e-6);
         assertEquals(LengthUnit.YARDS, result.getUnit());
     }
+
+    // UC8: Standalone LengthUnit Enum Tests
+
+    @Test
+    void testLengthUnitEnum_FeetConstant() {
+        assertEquals(1.0, LengthUnit.FEET.getConversionFactor(), 1e-6);
+    }
+
+    @Test
+    void testLengthUnitEnum_InchesConstant() {
+        assertEquals(1.0 / 12.0,
+                LengthUnit.INCHES.getConversionFactor(), 1e-6);
+    }
+
+    @Test
+    void testLengthUnitEnum_YardsConstant() {
+        assertEquals(3.0, LengthUnit.YARDS.getConversionFactor(), 1e-6);
+    }
+
+    @Test
+    void testLengthUnitEnum_CentimetersConstant() {
+        assertEquals(0.393701 / 12.0,
+                LengthUnit.CENTIMETERS.getConversionFactor(), 1e-6);
+    }
+
+    // Convert units into base unit (feet)
+
+    @Test
+    void testConvertToBaseUnit_FeetToFeet() {
+        assertEquals(5.0,
+                LengthUnit.FEET.convertToBaseUnit(5.0), 1e-6);
+    }
+
+    @Test
+    void testConvertToBaseUnit_InchesToFeet() {
+        assertEquals(1.0,
+                LengthUnit.INCHES.convertToBaseUnit(12.0), 1e-6);
+    }
+
+    @Test
+    void testConvertToBaseUnit_YardsToFeet() {
+        assertEquals(3.0,
+                LengthUnit.YARDS.convertToBaseUnit(1.0), 1e-6);
+    }
+
+    @Test
+    void testConvertToBaseUnit_CentimetersToFeet() {
+        assertEquals(1.0,
+                LengthUnit.CENTIMETERS.convertToBaseUnit(30.48), 1e-5);
+    }
+
+    // Convert from base unit (feet) into other units
+
+    @Test
+    void testConvertFromBaseUnit_FeetToFeet() {
+        assertEquals(2.0,
+                LengthUnit.FEET.convertFromBaseUnit(2.0), 1e-6);
+    }
+
+    @Test
+    void testConvertFromBaseUnit_FeetToInches() {
+        assertEquals(12.0,
+                LengthUnit.INCHES.convertFromBaseUnit(1.0), 1e-6);
+    }
+
+    @Test
+    void testConvertFromBaseUnit_FeetToYards() {
+        assertEquals(1.0,
+                LengthUnit.YARDS.convertFromBaseUnit(3.0), 1e-6);
+    }
+
+    @Test
+    void testConvertFromBaseUnit_FeetToCentimeters() {
+        assertEquals(30.48,
+                LengthUnit.CENTIMETERS.convertFromBaseUnit(1.0), 1e-4);
+    }
+
+    // UC8: QuantityLength delegation and backward compatibility
+
+    @Test
+    void testQuantityLengthRefactored_Equality() {
+        QuantityLength feet =
+                new QuantityLength(1.0, LengthUnit.FEET);
+
+        QuantityLength inches =
+                new QuantityLength(12.0, LengthUnit.INCHES);
+
+        assertEquals(feet, inches);
+    }
+
+    @Test
+    void testQuantityLengthRefactored_ConvertTo() {
+        QuantityLength feet =
+                new QuantityLength(1.0, LengthUnit.FEET);
+
+        QuantityLength result = feet.convertTo(LengthUnit.INCHES);
+
+        assertEquals(12.0, result.getValue(), 1e-6);
+        assertEquals(LengthUnit.INCHES, result.getUnit());
+    }
+
+    @Test
+    void testQuantityLengthRefactored_Add() {
+        QuantityLength first =
+                new QuantityLength(1.0, LengthUnit.FEET);
+
+        QuantityLength second =
+                new QuantityLength(12.0, LengthUnit.INCHES);
+
+        QuantityLength result = QuantityLength.add(first, second);
+
+        assertEquals(2.0, result.getValue(), 1e-6);
+        assertEquals(LengthUnit.FEET, result.getUnit());
+    }
+
+    @Test
+    void testQuantityLengthRefactored_AddWithTargetUnit() {
+        QuantityLength result = QuantityLength.add(
+                1.0, LengthUnit.FEET,
+                12.0, LengthUnit.INCHES,
+                LengthUnit.YARDS);
+
+        assertEquals(2.0 / 3.0, result.getValue(), 1e-6);
+        assertEquals(LengthUnit.YARDS, result.getUnit());
+    }
+
+    @Test
+    void testQuantityLengthRefactored_NullUnit() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new QuantityLength(1.0, null));
+    }
+
+    @Test
+    void testQuantityLengthRefactored_InvalidValue() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new QuantityLength(Double.NaN, LengthUnit.FEET));
+    }
+
+    @Test
+    void testRoundTripConversion_RefactoredDesign() {
+        QuantityLength original =
+                new QuantityLength(2.54, LengthUnit.CENTIMETERS);
+
+        QuantityLength converted =
+                original.convertTo(LengthUnit.INCHES);
+
+        QuantityLength convertedBack =
+                converted.convertTo(LengthUnit.CENTIMETERS);
+
+        assertEquals(original.getValue(),
+                convertedBack.getValue(), 1e-4);
+    }
+
 }

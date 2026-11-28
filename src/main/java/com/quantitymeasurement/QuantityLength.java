@@ -7,6 +7,10 @@ public class QuantityLength {
     private final LengthUnit unit;
 
     public QuantityLength(double value, LengthUnit unit) {
+        if (!Double.isFinite(value)) {
+            throw new IllegalArgumentException("Value must be finite");
+        }
+
         if (unit == null) {
             throw new IllegalArgumentException("Unit cannot be null");
         }
@@ -15,6 +19,7 @@ public class QuantityLength {
         this.unit = unit;
     }
 
+    // Equality comparison using the base unit
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -28,26 +33,19 @@ public class QuantityLength {
         QuantityLength quantity = (QuantityLength) obj;
 
         double thisInFeet =
-                this.value * this.unit.getConversionFactor();
+                this.unit.convertToBaseUnit(this.value);
 
         double otherInFeet =
-                quantity.value * quantity.unit.getConversionFactor();
+                quantity.unit.convertToBaseUnit(quantity.value);
 
         return Double.compare(thisInFeet, otherInFeet) == 0;
     }
 
-    /**
-     * Converts a value from one length unit to another.
-     *
-     * @param value the measurement value
-     * @param sourceUnit the original unit
-     * @param targetUnit the unit to convert into
-     * @return converted measurement value
-     * @throws IllegalArgumentException if value is not finite
-     *         or either unit is null
-     */
-    public static double convert(double value, LengthUnit sourceUnit,
-                                 LengthUnit targetUnit) {
+    // UC5: Convert a value from one unit to another
+    public static double convert(
+            double value,
+            LengthUnit sourceUnit,
+            LengthUnit targetUnit) {
 
         if (!Double.isFinite(value)) {
             throw new IllegalArgumentException("Value must be finite");
@@ -57,24 +55,27 @@ public class QuantityLength {
             throw new IllegalArgumentException("Units cannot be null");
         }
 
-        double valueInFeet = value * sourceUnit.getConversionFactor();
+        double valueInBaseUnit =
+                sourceUnit.convertToBaseUnit(value);
 
-        return valueInFeet / targetUnit.getConversionFactor();
+        double result =
+                targetUnit.convertFromBaseUnit(valueInBaseUnit);
+
+        if (!Double.isFinite(result)) {
+            throw new IllegalArgumentException(
+                    "Conversion result is outside the supported numeric range");
+        }
+
+        return result;
     }
 
-    /**
-     * Converts this quantity into the specified target unit.
-     *
-     * @param targetUnit the unit to convert into
-     * @return a new QuantityLength with the converted value
-     */
+    // UC5: Convert this quantity into the target unit
     public QuantityLength convertTo(LengthUnit targetUnit) {
-
-        double convertedValue = convert(this.value, this.unit, targetUnit);
+        double convertedValue =
+                convert(this.value, this.unit, targetUnit);
 
         return new QuantityLength(convertedValue, targetUnit);
     }
-
 
     @Override
     public String toString() {
@@ -85,9 +86,14 @@ public class QuantityLength {
         return value;
     }
 
+    public LengthUnit getUnit() {
+        return unit;
+    }
+
     // UC6: Add two QuantityLength objects
     public static QuantityLength add(
-            QuantityLength first, QuantityLength second) {
+            QuantityLength first,
+            QuantityLength second) {
 
         if (first == null || second == null) {
             throw new IllegalArgumentException(
@@ -99,7 +105,7 @@ public class QuantityLength {
                 second.value, second.unit);
     }
 
-    // UC6: Add two values with their respective units
+    // UC6: Add two values and return result in first operand's unit
     public static QuantityLength add(
             double firstValue, LengthUnit firstUnit,
             double secondValue, LengthUnit secondUnit) {
@@ -115,19 +121,16 @@ public class QuantityLength {
                     "Units cannot be null");
         }
 
-        // Convert both measurements into feet
         double firstInFeet =
-                firstValue * firstUnit.getConversionFactor();
+                firstUnit.convertToBaseUnit(firstValue);
 
         double secondInFeet =
-                secondValue * secondUnit.getConversionFactor();
+                secondUnit.convertToBaseUnit(secondValue);
 
-        // Add measurements in the common base unit
         double sumInFeet = firstInFeet + secondInFeet;
 
-        // Convert result into the first operand's unit
         double result =
-                sumInFeet / firstUnit.getConversionFactor();
+                firstUnit.convertFromBaseUnit(sumInFeet);
 
         if (!Double.isFinite(result)) {
             throw new IllegalArgumentException(
@@ -137,7 +140,7 @@ public class QuantityLength {
         return new QuantityLength(result, firstUnit);
     }
 
-    // UC7: Add two QuantityLength objects with an explicit target unit
+    // UC7: Add two QuantityLength objects with target unit
     public static QuantityLength add(
             QuantityLength first,
             QuantityLength second,
@@ -166,24 +169,23 @@ public class QuantityLength {
                     "Measurement values must be finite");
         }
 
-        if (firstUnit == null || secondUnit == null || targetUnit == null) {
+        if (firstUnit == null
+                || secondUnit == null
+                || targetUnit == null) {
             throw new IllegalArgumentException(
                     "Units cannot be null");
         }
 
-        // Convert both values into the common base unit: feet
         double firstInFeet =
-                firstValue * firstUnit.getConversionFactor();
+                firstUnit.convertToBaseUnit(firstValue);
 
         double secondInFeet =
-                secondValue * secondUnit.getConversionFactor();
+                secondUnit.convertToBaseUnit(secondValue);
 
-        // Add both measurements
         double sumInFeet = firstInFeet + secondInFeet;
 
-        // Convert the sum into the explicitly requested target unit
         double result =
-                sumInFeet / targetUnit.getConversionFactor();
+                targetUnit.convertFromBaseUnit(sumInFeet);
 
         if (!Double.isFinite(result)) {
             throw new IllegalArgumentException(
@@ -192,8 +194,4 @@ public class QuantityLength {
 
         return new QuantityLength(result, targetUnit);
     }
-    public LengthUnit getUnit() {
-        return unit;
-    }
-
 }
