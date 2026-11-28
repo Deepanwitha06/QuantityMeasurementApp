@@ -16,7 +16,8 @@ public class Quantity<U extends IMeasurable> {
         SUBTRACT((a, b) -> a - b),
         DIVIDE((a, b) -> {
             if (b == 0.0) {
-                throw new ArithmeticException("Cannot divide by zero quantity");
+                throw new ArithmeticException(
+                        "Cannot divide by zero quantity");
             }
             return a / b;
         });
@@ -84,7 +85,8 @@ public class Quantity<U extends IMeasurable> {
 
     public Quantity<U> convertTo(U targetUnit) {
         if (targetUnit == null) {
-            throw new IllegalArgumentException("Target unit cannot be null");
+            throw new IllegalArgumentException(
+                    "Target unit cannot be null");
         }
 
         if (!unit.getClass().equals(targetUnit.getClass())) {
@@ -93,7 +95,8 @@ public class Quantity<U extends IMeasurable> {
         }
 
         double baseValue = unit.convertToBaseUnit(value);
-        double convertedValue = targetUnit.convertFromBaseUnit(baseValue);
+        double convertedValue =
+                targetUnit.convertFromBaseUnit(baseValue);
 
         if (!Double.isFinite(convertedValue)) {
             throw new IllegalArgumentException(
@@ -168,23 +171,31 @@ public class Quantity<U extends IMeasurable> {
                 other, null, false, ArithmeticOperation.DIVIDE);
     }
 
-    // UC13: Centralized validation helper
+    // UC14: Centralized validation helper
     private void validateArithmeticOperands(
             Quantity<U> other,
             U targetUnit,
-            boolean targetUnitRequired) {
+            boolean targetUnitRequired,
+            String operationName) {
 
         if (other == null) {
-            throw new IllegalArgumentException("Quantity cannot be null");
+            throw new IllegalArgumentException(
+                    "Quantity cannot be null");
         }
+
+        // UC14: Check operation support
+        unit.validateOperationSupport(operationName);
+        other.unit.validateOperationSupport(operationName);
 
         if (!unit.getClass().equals(other.unit.getClass())) {
             throw new IllegalArgumentException(
                     "Cannot perform arithmetic on different measurement categories");
         }
 
-        if (!Double.isFinite(value) || !Double.isFinite(other.value)) {
-            throw new IllegalArgumentException("Value must be finite");
+        if (!Double.isFinite(value)
+                || !Double.isFinite(other.value)) {
+            throw new IllegalArgumentException(
+                    "Value must be finite");
         }
 
         if (targetUnitRequired) {
@@ -208,9 +219,13 @@ public class Quantity<U extends IMeasurable> {
             ArithmeticOperation operation) {
 
         validateArithmeticOperands(
-                other, targetUnit, targetUnitRequired);
+                other,
+                targetUnit,
+                targetUnitRequired,
+                operation.name().toLowerCase());
 
-        double firstBaseValue = unit.convertToBaseUnit(value);
+        double firstBaseValue =
+                unit.convertToBaseUnit(value);
 
         double secondBaseValue =
                 other.unit.convertToBaseUnit(other.value);
