@@ -1,44 +1,10 @@
 
 package com.quantitymeasurement;
 
-public class QuantityLength {
-
-    private final double value;
-    private final LengthUnit unit;
+public class QuantityLength extends Quantity<LengthUnit> {
 
     public QuantityLength(double value, LengthUnit unit) {
-        if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException("Value must be finite");
-        }
-
-        if (unit == null) {
-            throw new IllegalArgumentException("Unit cannot be null");
-        }
-
-        this.value = value;
-        this.unit = unit;
-    }
-
-    // Equality comparison using the base unit
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-
-        QuantityLength quantity = (QuantityLength) obj;
-
-        double thisInFeet =
-                this.unit.convertToBaseUnit(this.value);
-
-        double otherInFeet =
-                quantity.unit.convertToBaseUnit(quantity.value);
-
-        return Double.compare(thisInFeet, otherInFeet) == 0;
+        super(value, unit);
     }
 
     // UC5: Convert a value from one unit to another
@@ -47,47 +13,19 @@ public class QuantityLength {
             LengthUnit sourceUnit,
             LengthUnit targetUnit) {
 
-        if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException("Value must be finite");
-        }
-
-        if (sourceUnit == null || targetUnit == null) {
-            throw new IllegalArgumentException("Units cannot be null");
-        }
-
-        double valueInBaseUnit =
-                sourceUnit.convertToBaseUnit(value);
-
-        double result =
-                targetUnit.convertFromBaseUnit(valueInBaseUnit);
-
-        if (!Double.isFinite(result)) {
-            throw new IllegalArgumentException(
-                    "Conversion result is outside the supported numeric range");
-        }
-
-        return result;
+        return new Quantity<>(value, sourceUnit)
+                .convertTo(targetUnit)
+                .getValue();
     }
 
     // UC5: Convert this quantity into the target unit
-    public QuantityLength convertTo(LengthUnit targetUnit) {
-        double convertedValue =
-                convert(this.value, this.unit, targetUnit);
-
-        return new QuantityLength(convertedValue, targetUnit);
-    }
-
     @Override
-    public String toString() {
-        return value + " " + unit;
-    }
+    public QuantityLength convertTo(LengthUnit targetUnit) {
+        Quantity<LengthUnit> converted = super.convertTo(targetUnit);
 
-    public double getValue() {
-        return value;
-    }
-
-    public LengthUnit getUnit() {
-        return unit;
+        return new QuantityLength(
+                converted.getValue(),
+                converted.getUnit());
     }
 
     // UC6: Add two QuantityLength objects
@@ -100,9 +38,13 @@ public class QuantityLength {
                     "Measurements cannot be null");
         }
 
-        return add(
-                first.value, first.unit,
-                second.value, second.unit);
+        Quantity<LengthUnit> result =
+                new Quantity<>(first.getValue(), first.getUnit())
+                        .add(new Quantity<>(
+                                second.getValue(), second.getUnit()));
+
+        return new QuantityLength(
+                result.getValue(), result.getUnit());
     }
 
     // UC6: Add two values and return result in first operand's unit
@@ -110,37 +52,12 @@ public class QuantityLength {
             double firstValue, LengthUnit firstUnit,
             double secondValue, LengthUnit secondUnit) {
 
-        if (!Double.isFinite(firstValue)
-                || !Double.isFinite(secondValue)) {
-            throw new IllegalArgumentException(
-                    "Measurement values must be finite");
-        }
-
-        if (firstUnit == null || secondUnit == null) {
-            throw new IllegalArgumentException(
-                    "Units cannot be null");
-        }
-
-        double firstInFeet =
-                firstUnit.convertToBaseUnit(firstValue);
-
-        double secondInFeet =
-                secondUnit.convertToBaseUnit(secondValue);
-
-        double sumInFeet = firstInFeet + secondInFeet;
-
-        double result =
-                firstUnit.convertFromBaseUnit(sumInFeet);
-
-        if (!Double.isFinite(result)) {
-            throw new IllegalArgumentException(
-                    "Addition result is outside the supported numeric range");
-        }
-
-        return new QuantityLength(result, firstUnit);
+        return add(
+                new QuantityLength(firstValue, firstUnit),
+                new QuantityLength(secondValue, secondUnit));
     }
 
-    // UC7: Add two QuantityLength objects with target unit
+    // UC7: Add two quantities with a target unit
     public static QuantityLength add(
             QuantityLength first,
             QuantityLength second,
@@ -151,10 +68,15 @@ public class QuantityLength {
                     "Measurements cannot be null");
         }
 
-        return add(
-                first.value, first.unit,
-                second.value, second.unit,
-                targetUnit);
+        Quantity<LengthUnit> result =
+                new Quantity<>(first.getValue(), first.getUnit())
+                        .addWithTargetUnit(
+                                new Quantity<>(
+                                        second.getValue(), second.getUnit()),
+                                targetUnit);
+
+        return new QuantityLength(
+                result.getValue(), result.getUnit());
     }
 
     // UC7: Add two values with an explicit target unit
@@ -163,35 +85,9 @@ public class QuantityLength {
             double secondValue, LengthUnit secondUnit,
             LengthUnit targetUnit) {
 
-        if (!Double.isFinite(firstValue)
-                || !Double.isFinite(secondValue)) {
-            throw new IllegalArgumentException(
-                    "Measurement values must be finite");
-        }
-
-        if (firstUnit == null
-                || secondUnit == null
-                || targetUnit == null) {
-            throw new IllegalArgumentException(
-                    "Units cannot be null");
-        }
-
-        double firstInFeet =
-                firstUnit.convertToBaseUnit(firstValue);
-
-        double secondInFeet =
-                secondUnit.convertToBaseUnit(secondValue);
-
-        double sumInFeet = firstInFeet + secondInFeet;
-
-        double result =
-                targetUnit.convertFromBaseUnit(sumInFeet);
-
-        if (!Double.isFinite(result)) {
-            throw new IllegalArgumentException(
-                    "Addition result is outside the supported numeric range");
-        }
-
-        return new QuantityLength(result, targetUnit);
+        return add(
+                new QuantityLength(firstValue, firstUnit),
+                new QuantityLength(secondValue, secondUnit),
+                targetUnit);
     }
 }

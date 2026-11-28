@@ -1242,4 +1242,118 @@ class QuantityMeasurementAppTest {
         assertEquals(1, weights.size());
     }
 
+    // UC10: Generic Quantity Tests
+
+    @Test
+    void testGenericLengthEquality() {
+        Quantity<LengthUnit> first =
+                new Quantity<>(1.0, LengthUnit.FEET);
+
+        Quantity<LengthUnit> second =
+                new Quantity<>(12.0, LengthUnit.INCHES);
+
+        assertEquals(first, second);
+    }
+
+    @Test
+    void testGenericWeightEquality() {
+        Quantity<WeightUnit> first =
+                new Quantity<>(1.0, WeightUnit.KILOGRAM);
+
+        Quantity<WeightUnit> second =
+                new Quantity<>(1000.0, WeightUnit.GRAM);
+
+        assertEquals(first, second);
+    }
+
+    @Test
+    void testGenericLengthConversion() {
+        Quantity<LengthUnit> quantity =
+                new Quantity<>(2.0, LengthUnit.FEET);
+
+        Quantity<LengthUnit> result =
+                quantity.convertTo(LengthUnit.INCHES);
+
+        assertEquals(24.0, result.getValue(), 0.000001);
+        assertEquals(LengthUnit.INCHES, result.getUnit());
+    }
+
+    @Test
+    void testGenericWeightConversion() {
+        Quantity<WeightUnit> quantity =
+                new Quantity<>(1.0, WeightUnit.KILOGRAM);
+
+        Quantity<WeightUnit> result =
+                quantity.convertTo(WeightUnit.GRAM);
+
+        assertEquals(1000.0, result.getValue(), 0.000001);
+        assertEquals(WeightUnit.GRAM, result.getUnit());
+    }
+
+    @Test
+    void testGenericLengthAddition() {
+        Quantity<LengthUnit> first =
+                new Quantity<>(1.0, LengthUnit.FEET);
+
+        Quantity<LengthUnit> second =
+                new Quantity<>(12.0, LengthUnit.INCHES);
+
+        Quantity<LengthUnit> result = first.add(second);
+
+        assertEquals(2.0, result.getValue(), 0.000001);
+        assertEquals(LengthUnit.FEET, result.getUnit());
+    }
+
+    @Test
+    void testGenericWeightAddition() {
+        Quantity<WeightUnit> first =
+                new Quantity<>(1.0, WeightUnit.KILOGRAM);
+
+        Quantity<WeightUnit> second =
+                new Quantity<>(500.0, WeightUnit.GRAM);
+
+        Quantity<WeightUnit> result = first.add(second);
+
+        assertEquals(1.5, result.getValue(), 0.000001);
+        assertEquals(WeightUnit.KILOGRAM, result.getUnit());
+    }
+
+    @Test
+    void testGenericAdditionWithTargetUnit() {
+        Quantity<LengthUnit> first =
+                new Quantity<>(1.0, LengthUnit.FEET);
+
+        Quantity<LengthUnit> second =
+                new Quantity<>(12.0, LengthUnit.INCHES);
+
+        Quantity<LengthUnit> result =
+                first.addWithTargetUnit(second, LengthUnit.INCHES);
+
+        assertEquals(24.0, result.getValue(), 0.000001);
+        assertEquals(LengthUnit.INCHES, result.getUnit());
+    }
+
+    @Test
+    void testGenericQuantityDifferentCategoriesAreNotEqual() {
+        Quantity<LengthUnit> length =
+                new Quantity<>(1.0, LengthUnit.FEET);
+
+        Quantity<WeightUnit> weight =
+                new Quantity<>(1.0, WeightUnit.KILOGRAM);
+
+        assertNotEquals(length, weight);
+    }
+
+    @Test
+    void testGenericQuantityHashCode() {
+        Quantity<LengthUnit> first =
+                new Quantity<>(1.0, LengthUnit.FEET);
+
+        Quantity<LengthUnit> second =
+                new Quantity<>(12.0, LengthUnit.INCHES);
+
+        assertEquals(first.hashCode(), second.hashCode());
+    }
+
+
 }

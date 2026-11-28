@@ -1,33 +1,25 @@
 
 package com.quantitymeasurement;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-public class QuantityWeight {
 
-    private final double value;
-    private final WeightUnit unit;
+public class QuantityWeight extends Quantity<WeightUnit> {
 
-    // Constructor
     public QuantityWeight(double value, WeightUnit unit) {
-        if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException("Value must be finite");
-        }
-
-        if (unit == null) {
-            throw new IllegalArgumentException("Unit cannot be null");
-        }
-
-        this.value = value;
-        this.unit = unit;
+        super(value, unit);
     }
 
+    // UC9: Normalize weight for equality comparison
     private BigDecimal getNormalizedValue() {
-        double valueInKilograms = unit.convertToBaseUnit(value);
+        double valueInKilograms =
+                getUnit().convertToBaseUnit(getValue());
 
         return BigDecimal.valueOf(valueInKilograms)
                 .setScale(9, RoundingMode.HALF_UP);
     }
-    // Equality comparison
+
+    // UC9: Equality comparison
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -40,57 +32,40 @@ public class QuantityWeight {
 
         QuantityWeight weight = (QuantityWeight) obj;
 
-        return this.getNormalizedValue()
+        return getNormalizedValue()
                 .equals(weight.getNormalizedValue());
     }
 
-    // Hash code
+    // UC9: Hash code
     @Override
     public int hashCode() {
         return getNormalizedValue().hashCode();
     }
 
-    // Unit conversion
-    public QuantityWeight convertTo(WeightUnit targetUnit) {
-        if (targetUnit == null) {
-            throw new IllegalArgumentException("Target unit cannot be null");
-        }
-
-        double valueInKilograms = unit.convertToBaseUnit(value);
-        double convertedValue =
-                targetUnit.convertFromBaseUnit(valueInKilograms);
-
-        return new QuantityWeight(convertedValue, targetUnit);
-    }
-
-    // Readable output
+    // UC9: Unit conversion
     @Override
-    public String toString() {
-        return value + " " + unit;
+    public QuantityWeight convertTo(WeightUnit targetUnit) {
+        Quantity<WeightUnit> converted = super.convertTo(targetUnit);
+
+        return new QuantityWeight(
+                converted.getValue(),
+                converted.getUnit());
     }
 
-    // Getters
-    public double getValue() {
-        return value;
-    }
-
-    public WeightUnit getUnit() {
-        return unit;
-    }
-
-    // Addition: result in first operand's unit
+    // UC9: Addition in first operand's unit
     public static QuantityWeight add(
-            QuantityWeight first, QuantityWeight second) {
+            QuantityWeight first,
+            QuantityWeight second) {
 
         if (first == null || second == null) {
             throw new IllegalArgumentException(
                     "Measurements cannot be null");
         }
 
-        return add(first, second, first.unit);
+        return add(first, second, first.getUnit());
     }
 
-    // Addition: result in specified target unit
+    // UC9: Addition with specified target unit
     public static QuantityWeight add(
             QuantityWeight first,
             QuantityWeight second,
@@ -101,28 +76,15 @@ public class QuantityWeight {
                     "Measurements cannot be null");
         }
 
-        if (targetUnit == null) {
-            throw new IllegalArgumentException(
-                    "Target unit cannot be null");
-        }
+        Quantity<WeightUnit> result =
+                new Quantity<>(first.getValue(), first.getUnit())
+                        .addWithTargetUnit(
+                                new Quantity<>(
+                                        second.getValue(), second.getUnit()),
+                                targetUnit);
 
-        double firstInKilograms =
-                first.unit.convertToBaseUnit(first.value);
-
-        double secondInKilograms =
-                second.unit.convertToBaseUnit(second.value);
-
-        double sumInKilograms =
-                firstInKilograms + secondInKilograms;
-
-        if (!Double.isFinite(sumInKilograms)) {
-            throw new IllegalArgumentException(
-                    "Addition result is outside the supported numeric range");
-        }
-
-        double result =
-                targetUnit.convertFromBaseUnit(sumInKilograms);
-
-        return new QuantityWeight(result, targetUnit);
+        return new QuantityWeight(
+                result.getValue(),
+                result.getUnit());
     }
 }

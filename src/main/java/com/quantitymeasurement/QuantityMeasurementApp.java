@@ -1,6 +1,5 @@
-package com.quantitymeasurement;
 
-import java.util.HashSet;
+package com.quantitymeasurement;
 
 public class QuantityMeasurementApp {
 
@@ -52,7 +51,7 @@ public class QuantityMeasurementApp {
         }
     }
 
-    // UC5: Conversion using raw values
+    // UC5: Length Conversion using raw values
     public static double demonstrateLengthConversion(
             double value, LengthUnit sourceUnit, LengthUnit targetUnit) {
 
@@ -67,7 +66,7 @@ public class QuantityMeasurementApp {
         return convertedQuantity.getValue();
     }
 
-    // UC5: Conversion using an existing QuantityLength object
+    // UC5: Length Conversion using an existing object
     public static double demonstrateLengthConversion(
             QuantityLength quantity, LengthUnit targetUnit) {
 
@@ -79,7 +78,7 @@ public class QuantityMeasurementApp {
         return convertedQuantity.getValue();
     }
 
-    // Demonstrate equality between two quantities
+    // UC5: Length Equality
     public static boolean demonstrateLengthEquality(
             QuantityLength first, QuantityLength second) {
 
@@ -90,7 +89,7 @@ public class QuantityMeasurementApp {
         return result;
     }
 
-    // Demonstrate comparison using two values and units
+    // UC5: Length Comparison using raw values
     public static boolean demonstrateLengthComparison(
             double firstValue, LengthUnit firstUnit,
             double secondValue, LengthUnit secondUnit) {
@@ -104,7 +103,7 @@ public class QuantityMeasurementApp {
         return demonstrateLengthEquality(first, second);
     }
 
-    // UC6: Demonstrate addition of two QuantityLength objects
+    // UC6: Length Addition
     public static QuantityLength demonstrateLengthAddition(
             QuantityLength first, QuantityLength second) {
 
@@ -115,7 +114,7 @@ public class QuantityMeasurementApp {
         return result;
     }
 
-    // UC6: Demonstrate addition using raw values and units
+    // UC6: Length Addition using raw values
     public static QuantityLength demonstrateLengthAddition(
             double firstValue, LengthUnit firstUnit,
             double secondValue, LengthUnit secondUnit) {
@@ -128,7 +127,8 @@ public class QuantityMeasurementApp {
 
         return result;
     }
-    // UC7: Demonstrate addition with an explicit target unit
+
+    // UC7: Length Addition with target unit
     public static QuantityLength demonstrateLengthAddition(
             QuantityLength first,
             QuantityLength second,
@@ -138,10 +138,11 @@ public class QuantityMeasurementApp {
                 QuantityLength.add(first, second, targetUnit);
 
         System.out.println("Addition Result: " + result);
+
         return result;
     }
 
-    // UC7: Demonstrate addition using raw values and target unit
+    // UC7: Length Addition using raw values and target unit
     public static QuantityLength demonstrateLengthAddition(
             double firstValue, LengthUnit firstUnit,
             double secondValue, LengthUnit secondUnit,
@@ -153,9 +154,9 @@ public class QuantityMeasurementApp {
                 targetUnit);
 
         System.out.println("Addition Result: " + result);
+
         return result;
     }
-
 
     // UC9: Weight Equality Demonstration
     public void demonstrateWeightEquality(
@@ -200,4 +201,51 @@ public class QuantityMeasurementApp {
         return result;
     }
 
+    // UC10: Generic Equality for all measurement categories
+    public static boolean demonstrateEquality(
+            Quantity<?> first, Quantity<?> second) {
+
+        boolean result = first.equals(second);
+
+        System.out.println("Measurements Equal: " + result);
+
+        return result;
+    }
+
+    // UC10: Generic Unit Conversion
+    public static <U extends IMeasurable> Quantity<U>
+    demonstrateConversion(Quantity<U> quantity, U targetUnit) {
+
+        Quantity<U> result = quantity.convertTo(targetUnit);
+
+        System.out.println("Converted Measurement: " + result);
+
+        return result;
+    }
+
+    // UC10: Generic Addition in the first operand's unit
+    public static <U extends IMeasurable> Quantity<U>
+    demonstrateAddition(Quantity<U> first, Quantity<U> second) {
+
+        Quantity<U> result = first.add(second);
+
+        System.out.println("Addition Result: " + result);
+
+        return result;
+    }
+
+    // UC10: Generic Addition with an explicit target unit
+    public static <U extends IMeasurable> Quantity<U>
+    demonstrateAddition(
+            Quantity<U> first,
+            Quantity<U> second,
+            U targetUnit) {
+
+        Quantity<U> result =
+                first.addWithTargetUnit(second, targetUnit);
+
+        System.out.println("Addition Result: " + result);
+
+        return result;
+    }
 }
