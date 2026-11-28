@@ -127,4 +127,31 @@ public class QuantityMeasurementApp {
 
         return result;
     }
+    // UC7: Demonstrate addition with an explicit target unit
+    public static QuantityLength demonstrateLengthAddition(
+            QuantityLength first,
+            QuantityLength second,
+            LengthUnit targetUnit) {
+
+        QuantityLength result =
+                QuantityLength.add(first, second, targetUnit);
+
+        System.out.println("Addition Result: " + result);
+        return result;
+    }
+
+    // UC7: Demonstrate addition using raw values and target unit
+    public static QuantityLength demonstrateLengthAddition(
+            double firstValue, LengthUnit firstUnit,
+            double secondValue, LengthUnit secondUnit,
+            LengthUnit targetUnit) {
+
+        QuantityLength result = QuantityLength.add(
+                firstValue, firstUnit,
+                secondValue, secondUnit,
+                targetUnit);
+
+        System.out.println("Addition Result: " + result);
+        return result;
+    }
 }

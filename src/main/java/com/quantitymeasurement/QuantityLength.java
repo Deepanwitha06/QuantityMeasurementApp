@@ -136,4 +136,64 @@ public class QuantityLength {
 
         return new QuantityLength(result, firstUnit);
     }
+
+    // UC7: Add two QuantityLength objects with an explicit target unit
+    public static QuantityLength add(
+            QuantityLength first,
+            QuantityLength second,
+            LengthUnit targetUnit) {
+
+        if (first == null || second == null) {
+            throw new IllegalArgumentException(
+                    "Measurements cannot be null");
+        }
+
+        return add(
+                first.value, first.unit,
+                second.value, second.unit,
+                targetUnit);
+    }
+
+    // UC7: Add two values with an explicit target unit
+    public static QuantityLength add(
+            double firstValue, LengthUnit firstUnit,
+            double secondValue, LengthUnit secondUnit,
+            LengthUnit targetUnit) {
+
+        if (!Double.isFinite(firstValue)
+                || !Double.isFinite(secondValue)) {
+            throw new IllegalArgumentException(
+                    "Measurement values must be finite");
+        }
+
+        if (firstUnit == null || secondUnit == null || targetUnit == null) {
+            throw new IllegalArgumentException(
+                    "Units cannot be null");
+        }
+
+        // Convert both values into the common base unit: feet
+        double firstInFeet =
+                firstValue * firstUnit.getConversionFactor();
+
+        double secondInFeet =
+                secondValue * secondUnit.getConversionFactor();
+
+        // Add both measurements
+        double sumInFeet = firstInFeet + secondInFeet;
+
+        // Convert the sum into the explicitly requested target unit
+        double result =
+                sumInFeet / targetUnit.getConversionFactor();
+
+        if (!Double.isFinite(result)) {
+            throw new IllegalArgumentException(
+                    "Addition result is outside the supported numeric range");
+        }
+
+        return new QuantityLength(result, targetUnit);
+    }
+    public LengthUnit getUnit() {
+        return unit;
+    }
+
 }
