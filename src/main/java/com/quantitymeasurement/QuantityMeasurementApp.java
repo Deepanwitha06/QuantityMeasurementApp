@@ -248,4 +248,39 @@ public class QuantityMeasurementApp {
 
         return result;
     }
+    // UC12: Generic Subtraction in the first operand's unit
+    public static <U extends IMeasurable> Quantity<U>
+    demonstrateSubtraction(Quantity<U> first, Quantity<U> second) {
+
+        Quantity<U> result = first.subtract(second);
+
+        System.out.println("Subtraction Result: " + result);
+
+        return result;
+    }
+
+    // UC12: Generic Subtraction with an explicit target unit
+    public static <U extends IMeasurable> Quantity<U>
+    demonstrateSubtraction(
+            Quantity<U> first,
+            Quantity<U> second,
+            U targetUnit) {
+
+        Quantity<U> result = first.subtract(second, targetUnit);
+
+        System.out.println("Subtraction Result: " + result);
+
+        return result;
+    }
+
+    // UC12: Generic Division
+    public static <U extends IMeasurable> double
+    demonstrateDivision(Quantity<U> first, Quantity<U> second) {
+
+        double result = first.divide(second);
+
+        System.out.println("Division Result: " + result);
+
+        return result;
+    }
 }
