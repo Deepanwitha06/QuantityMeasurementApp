@@ -1,5 +1,6 @@
-
 package com.quantitymeasurement;
+
+import java.util.HashSet;
 
 public class QuantityMeasurementApp {
 
@@ -154,4 +155,49 @@ public class QuantityMeasurementApp {
         System.out.println("Addition Result: " + result);
         return result;
     }
+
+
+    // UC9: Weight Equality Demonstration
+    public void demonstrateWeightEquality(
+            QuantityWeight first, QuantityWeight second) {
+
+        System.out.println("Weight Equality: " + first.equals(second));
+    }
+
+    // UC9: Weight Conversion Demonstration
+    public QuantityWeight demonstrateWeightConversion(
+            QuantityWeight weight, WeightUnit targetUnit) {
+
+        QuantityWeight result = weight.convertTo(targetUnit);
+
+        System.out.println("Weight Conversion: " + result);
+
+        return result;
+    }
+
+    // UC9: Weight Addition Demonstration
+    public QuantityWeight demonstrateWeightAddition(
+            QuantityWeight first, QuantityWeight second) {
+
+        QuantityWeight result = QuantityWeight.add(first, second);
+
+        System.out.println("Weight Addition: " + result);
+
+        return result;
+    }
+
+    // UC9: Weight Addition with Target Unit
+    public QuantityWeight demonstrateWeightAddition(
+            QuantityWeight first,
+            QuantityWeight second,
+            WeightUnit targetUnit) {
+
+        QuantityWeight result =
+                QuantityWeight.add(first, second, targetUnit);
+
+        System.out.println("Weight Addition with Target Unit: " + result);
+
+        return result;
+    }
+
 }

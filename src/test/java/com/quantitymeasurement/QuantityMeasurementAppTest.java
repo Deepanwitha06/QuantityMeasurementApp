@@ -868,5 +868,378 @@ class QuantityMeasurementAppTest {
         assertEquals(original.getValue(),
                 convertedBack.getValue(), 1e-4);
     }
+    // ==================== UC9: WEIGHT MEASUREMENT TESTS ====================
+
+// 1. Equality Tests
+
+    @Test
+    void testWeightEquality_SameKilogramValues() {
+        QuantityWeight first = new QuantityWeight(5.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(5.0, WeightUnit.KILOGRAM);
+
+        assertEquals(first, second);
+    }
+
+    @Test
+    void testWeightEquality_SameGramValues() {
+        QuantityWeight first = new QuantityWeight(500.0, WeightUnit.GRAM);
+        QuantityWeight second = new QuantityWeight(500.0, WeightUnit.GRAM);
+
+        assertEquals(first, second);
+    }
+
+    @Test
+    void testWeightEquality_SamePoundValues() {
+        QuantityWeight first = new QuantityWeight(2.0, WeightUnit.POUND);
+        QuantityWeight second = new QuantityWeight(2.0, WeightUnit.POUND);
+
+        assertEquals(first, second);
+    }
+
+    @Test
+    void testWeightEquality_KilogramAndGram() {
+        QuantityWeight first = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(1000.0, WeightUnit.GRAM);
+
+        assertEquals(first, second);
+    }
+
+    @Test
+    void testWeightEquality_GramAndKilogram() {
+        QuantityWeight first = new QuantityWeight(1000.0, WeightUnit.GRAM);
+        QuantityWeight second = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+
+        assertEquals(first, second);
+    }
+
+    @Test
+    void testWeightEquality_KilogramAndPound() {
+        QuantityWeight first = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(
+                1.0 / WeightUnit.POUND.getConversionFactor(),
+                WeightUnit.POUND);
+
+        assertEquals(first, second);
+    }
+
+    @Test
+    void testWeightEquality_PoundAndGram() {
+        QuantityWeight first = new QuantityWeight(1.0, WeightUnit.POUND);
+        QuantityWeight second = new QuantityWeight(453.592, WeightUnit.GRAM);
+
+        assertEquals(first, second);
+    }
+
+    @Test
+    void testWeightEquality_DifferentValues() {
+        QuantityWeight first = new QuantityWeight(5.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(6.0, WeightUnit.KILOGRAM);
+
+        assertNotEquals(first, second);
+    }
+
+    @Test
+    void testWeightEquality_WithNullObject() {
+        QuantityWeight weight = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+
+        assertNotEquals(weight, null);
+    }
+
+    @Test
+    void testWeightEquality_SameObjectReference() {
+        QuantityWeight weight = new QuantityWeight(5.0, WeightUnit.KILOGRAM);
+
+        assertEquals(weight, weight);
+    }
+
+    @Test
+    void testWeightEquality_ZeroAcrossUnits() {
+        QuantityWeight first = new QuantityWeight(0.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(0.0, WeightUnit.GRAM);
+
+        assertEquals(first, second);
+    }
+
+    @Test
+    void testWeightEquality_NegativeValuesAcrossUnits() {
+        QuantityWeight first = new QuantityWeight(-1.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(-1000.0, WeightUnit.GRAM);
+
+        assertEquals(first, second);
+    }
+
+// 2. Weight Conversion Tests
+
+    @Test
+    void testWeightConversion_KilogramToGram() {
+        QuantityWeight weight = new QuantityWeight(2.0, WeightUnit.KILOGRAM);
+
+        QuantityWeight result = weight.convertTo(WeightUnit.GRAM);
+
+        assertEquals(2000.0, result.getValue(), 1e-6);
+        assertEquals(WeightUnit.GRAM, result.getUnit());
+    }
+
+    @Test
+    void testWeightConversion_PoundToKilogram() {
+        QuantityWeight weight = new QuantityWeight(1.0, WeightUnit.POUND);
+
+        QuantityWeight result = weight.convertTo(WeightUnit.KILOGRAM);
+
+        assertEquals(0.453592, result.getValue(), 1e-6);
+        assertEquals(WeightUnit.KILOGRAM, result.getUnit());
+    }
+
+    @Test
+    void testWeightConversion_KilogramToPound() {
+        QuantityWeight weight = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+
+        QuantityWeight result = weight.convertTo(WeightUnit.POUND);
+
+        assertEquals(1.0 / 0.453592, result.getValue(), 1e-6);
+        assertEquals(WeightUnit.POUND, result.getUnit());
+    }
+
+    @Test
+    void testWeightConversion_GramToPound() {
+        QuantityWeight weight = new QuantityWeight(1000.0, WeightUnit.GRAM);
+
+        QuantityWeight result = weight.convertTo(WeightUnit.POUND);
+
+        assertEquals(1.0 / 0.453592, result.getValue(), 1e-6);
+        assertEquals(WeightUnit.POUND, result.getUnit());
+    }
+
+    @Test
+    void testWeightConversion_SameUnit() {
+        QuantityWeight weight = new QuantityWeight(5.0, WeightUnit.KILOGRAM);
+
+        QuantityWeight result = weight.convertTo(WeightUnit.KILOGRAM);
+
+        assertEquals(5.0, result.getValue(), 1e-6);
+        assertEquals(WeightUnit.KILOGRAM, result.getUnit());
+    }
+
+    @Test
+    void testWeightConversion_ZeroValue() {
+        QuantityWeight weight = new QuantityWeight(0.0, WeightUnit.KILOGRAM);
+
+        QuantityWeight result = weight.convertTo(WeightUnit.GRAM);
+
+        assertEquals(0.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testWeightConversion_NegativeValue() {
+        QuantityWeight weight = new QuantityWeight(-2.0, WeightUnit.KILOGRAM);
+
+        QuantityWeight result = weight.convertTo(WeightUnit.GRAM);
+
+        assertEquals(-2000.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testWeightConversion_RoundTrip() {
+        QuantityWeight original = new QuantityWeight(2.5, WeightUnit.KILOGRAM);
+
+        QuantityWeight converted = original.convertTo(WeightUnit.GRAM);
+        QuantityWeight convertedBack = converted.convertTo(WeightUnit.KILOGRAM);
+
+        assertEquals(original.getValue(), convertedBack.getValue(), 1e-6);
+    }
+
+// 3. Weight Addition Tests
+
+    @Test
+    void testWeightAddition_SameUnit() {
+        QuantityWeight first = new QuantityWeight(2.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(3.0, WeightUnit.KILOGRAM);
+
+        QuantityWeight result = QuantityWeight.add(first, second);
+
+        assertEquals(5.0, result.getValue(), 1e-6);
+        assertEquals(WeightUnit.KILOGRAM, result.getUnit());
+    }
+
+    @Test
+    void testWeightAddition_KilogramAndGram() {
+        QuantityWeight first = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(500.0, WeightUnit.GRAM);
+
+        QuantityWeight result = QuantityWeight.add(first, second);
+
+        assertEquals(1.5, result.getValue(), 1e-6);
+        assertEquals(WeightUnit.KILOGRAM, result.getUnit());
+    }
+
+    @Test
+    void testWeightAddition_PoundAndKilogram() {
+        QuantityWeight first = new QuantityWeight(1.0, WeightUnit.POUND);
+        QuantityWeight second = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+
+        QuantityWeight result = QuantityWeight.add(first, second);
+
+        assertEquals(
+                1.0 + (1.0 / 0.453592),
+                result.getValue(), 1e-6);
+        assertEquals(WeightUnit.POUND, result.getUnit());
+    }
+
+    @Test
+    void testWeightAddition_WithTargetGramUnit() {
+        QuantityWeight first = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(500.0, WeightUnit.GRAM);
+
+        QuantityWeight result = QuantityWeight.add(
+                first, second, WeightUnit.GRAM);
+
+        assertEquals(1500.0, result.getValue(), 1e-6);
+        assertEquals(WeightUnit.GRAM, result.getUnit());
+    }
+
+    @Test
+    void testWeightAddition_WithTargetPoundUnit() {
+        QuantityWeight first = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+
+        QuantityWeight result = QuantityWeight.add(
+                first, second, WeightUnit.POUND);
+
+        assertEquals(2.0 / 0.453592, result.getValue(), 1e-6);
+        assertEquals(WeightUnit.POUND, result.getUnit());
+    }
+
+    @Test
+    void testWeightAddition_ZeroValues() {
+        QuantityWeight first = new QuantityWeight(0.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(0.0, WeightUnit.GRAM);
+
+        QuantityWeight result = QuantityWeight.add(first, second);
+
+        assertEquals(0.0, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testWeightAddition_NegativeValues() {
+        QuantityWeight first = new QuantityWeight(-2.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(-500.0, WeightUnit.GRAM);
+
+        QuantityWeight result = QuantityWeight.add(first, second);
+
+        assertEquals(-2.5, result.getValue(), 1e-6);
+    }
+
+    @Test
+    void testWeightAddition_OriginalObjectsRemainUnchanged() {
+        QuantityWeight first = new QuantityWeight(2.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(500.0, WeightUnit.GRAM);
+
+        QuantityWeight.add(first, second);
+
+        assertEquals(2.0, first.getValue(), 1e-6);
+        assertEquals(500.0, second.getValue(), 1e-6);
+    }
+
+    @Test
+    void testWeightAddition_TargetUnitDoesNotChangeOriginalObjects() {
+        QuantityWeight first = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(500.0, WeightUnit.GRAM);
+
+        QuantityWeight.add(first, second, WeightUnit.POUND);
+
+        assertEquals(1.0, first.getValue(), 1e-6);
+        assertEquals(500.0, second.getValue(), 1e-6);
+    }
+
+// 4. Validation Tests
+
+    @Test
+    void testWeightConstructor_WithNullUnit() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new QuantityWeight(1.0, null));
+    }
+
+    @Test
+    void testWeightConstructor_WithNaNValue() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new QuantityWeight(Double.NaN, WeightUnit.KILOGRAM));
+    }
+
+    @Test
+    void testWeightConstructor_WithPositiveInfinity() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new QuantityWeight(Double.POSITIVE_INFINITY, WeightUnit.KILOGRAM));
+    }
+
+    @Test
+    void testWeightConstructor_WithNegativeInfinity() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new QuantityWeight(Double.NEGATIVE_INFINITY, WeightUnit.KILOGRAM));
+    }
+
+    @Test
+    void testWeightConversion_WithNullTargetUnit() {
+        QuantityWeight weight = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> weight.convertTo(null));
+    }
+
+    @Test
+    void testWeightAddition_WithNullFirstMeasurement() {
+        QuantityWeight second = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> QuantityWeight.add(null, second));
+    }
+
+    @Test
+    void testWeightAddition_WithNullSecondMeasurement() {
+        QuantityWeight first = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> QuantityWeight.add(first, null));
+    }
+
+// 5. Weight and Length Category Type-Safety Tests
+
+    @Test
+    void testWeightIsNotEqualToLength() {
+        QuantityWeight weight = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+        QuantityLength length = new QuantityLength(1.0, LengthUnit.FEET);
+
+        assertNotEquals(weight, length);
+    }
+
+    @Test
+    void testLengthIsNotEqualToWeight() {
+        QuantityLength length = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityWeight weight = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+
+        assertNotEquals(length, weight);
+    }
+
+// 6. HashCode Tests
+
+    @Test
+    void testWeightHashCode_EqualMeasurements() {
+        QuantityWeight first = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(1000.0, WeightUnit.GRAM);
+
+        assertEquals(first.hashCode(), second.hashCode());
+    }
+
+    @Test
+    void testWeightHashCode_HashSetRemovesDuplicates() {
+        QuantityWeight first = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
+        QuantityWeight second = new QuantityWeight(1000.0, WeightUnit.GRAM);
+
+        java.util.HashSet<QuantityWeight> weights = new java.util.HashSet<>();
+
+        weights.add(first);
+        weights.add(second);
+
+        assertEquals(1, weights.size());
+    }
 
 }
