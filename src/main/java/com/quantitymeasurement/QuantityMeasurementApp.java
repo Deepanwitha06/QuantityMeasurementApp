@@ -102,4 +102,29 @@ public class QuantityMeasurementApp {
 
         return demonstrateLengthEquality(first, second);
     }
+
+    // UC6: Demonstrate addition of two QuantityLength objects
+    public static QuantityLength demonstrateLengthAddition(
+            QuantityLength first, QuantityLength second) {
+
+        QuantityLength result = QuantityLength.add(first, second);
+
+        System.out.println("Addition Result: " + result);
+
+        return result;
+    }
+
+    // UC6: Demonstrate addition using raw values and units
+    public static QuantityLength demonstrateLengthAddition(
+            double firstValue, LengthUnit firstUnit,
+            double secondValue, LengthUnit secondUnit) {
+
+        QuantityLength result = QuantityLength.add(
+                firstValue, firstUnit,
+                secondValue, secondUnit);
+
+        System.out.println("Addition Result: " + result);
+
+        return result;
+    }
 }
