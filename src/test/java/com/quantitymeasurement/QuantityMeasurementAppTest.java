@@ -95,4 +95,83 @@ class QuantityMeasurementAppTest {
 
         assertEquals(inches, inches);
     }
+
+
+    @Test
+    void givenOneFootAndTwelveInches_WhenCompared_ShouldReturnTrue() {
+        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCHES);
+
+        assertEquals(feet, inches);
+    }
+
+    @Test
+    void givenTwelveInchesAndOneFoot_WhenCompared_ShouldReturnTrue() {
+        QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCHES);
+        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
+
+        assertEquals(inches, feet);
+    }
+
+    @Test
+    void givenSameFeetValues_WhenCompared_ShouldReturnTrue() {
+        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength q2 = new QuantityLength(1.0, LengthUnit.FEET);
+
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void givenSameInchesValues_WhenCompared_ShouldReturnTrue() {
+        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.INCHES);
+        QuantityLength q2 = new QuantityLength(1.0, LengthUnit.INCHES);
+
+        assertEquals(q1, q2);
+    }
+
+    @Test
+    void givenDifferentFeetValues_WhenCompared_ShouldReturnFalse() {
+        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength q2 = new QuantityLength(2.0, LengthUnit.FEET);
+
+        assertNotEquals(q1, q2);
+    }
+
+    @Test
+    void givenDifferentInchesQuantity_WhenCompared_ShouldReturnFalse() {
+        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.INCHES);
+        QuantityLength q2 = new QuantityLength(2.0, LengthUnit.INCHES);
+
+        assertNotEquals(q1, q2);
+    }
+
+    @Test
+    void givenNull_WhenCompared_ShouldReturnFalse() {
+        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
+
+        assertNotEquals(q1, null);
+    }
+
+    @Test
+    void givenDifferentObject_WhenCompared_ShouldReturnFalse() {
+        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
+
+        assertNotEquals(q1, "1.0");
+    }
+
+    @Test
+    void givenSameReference_WhenCompared_ShouldReturnTrue() {
+        QuantityLength q1 = new QuantityLength(1.0, LengthUnit.FEET);
+
+        assertEquals(q1, q1);
+    }
+
+    @Test
+    void givenNullUnit_WhenCreated_ShouldThrowException() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new QuantityLength(1.0, null)
+        );
+    }
+
 }
