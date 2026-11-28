@@ -283,4 +283,25 @@ public class QuantityMeasurementApp {
 
         return result;
     }
+
+    public static void main(String[] args) {
+
+        com.quantitymeasurement.repository.QuantityMeasurementRepository
+                repository =
+                new com.quantitymeasurement.repository
+                        .InMemoryQuantityMeasurementRepository();
+
+        com.quantitymeasurement.service.QuantityMeasurementService
+                service =
+                new com.quantitymeasurement.service
+                        .QuantityMeasurementServiceImpl(repository);
+
+        com.quantitymeasurement.controller.QuantityMeasurementController
+                controller =
+                new com.quantitymeasurement.controller
+                        .QuantityMeasurementController(service);
+
+        System.out.println("Quantity Measurement Application Started");
+        System.out.println("N-Tier Architecture Initialized Successfully");
+    }
 }
