@@ -3,6 +3,7 @@ package com.quantitymeasurement;
 
 public class QuantityMeasurementApp {
 
+    // UC1: Feet Measurement Equality
     public static class Feet {
         private final double value;
 
@@ -12,7 +13,6 @@ public class QuantityMeasurementApp {
 
         @Override
         public boolean equals(Object obj) {
-
             if (this == obj) {
                 return true;
             }
@@ -27,7 +27,7 @@ public class QuantityMeasurementApp {
         }
     }
 
-
+    // UC2: Inches Measurement Equality
     public static class Inches {
         private final double value;
 
@@ -46,7 +46,60 @@ public class QuantityMeasurementApp {
             }
 
             Inches inches = (Inches) obj;
+
             return Double.compare(this.value, inches.value) == 0;
         }
+    }
+
+    // UC5: Conversion using raw values
+    public static double demonstrateLengthConversion(
+            double value, LengthUnit sourceUnit, LengthUnit targetUnit) {
+
+        QuantityLength quantity =
+                new QuantityLength(value, sourceUnit);
+
+        QuantityLength convertedQuantity =
+                quantity.convertTo(targetUnit);
+
+        System.out.println("Converted Measurement: " + convertedQuantity);
+
+        return convertedQuantity.getValue();
+    }
+
+    // UC5: Conversion using an existing QuantityLength object
+    public static double demonstrateLengthConversion(
+            QuantityLength quantity, LengthUnit targetUnit) {
+
+        QuantityLength convertedQuantity =
+                quantity.convertTo(targetUnit);
+
+        System.out.println("Converted Measurement: " + convertedQuantity);
+
+        return convertedQuantity.getValue();
+    }
+
+    // Demonstrate equality between two quantities
+    public static boolean demonstrateLengthEquality(
+            QuantityLength first, QuantityLength second) {
+
+        boolean result = first.equals(second);
+
+        System.out.println("Measurements Equal: " + result);
+
+        return result;
+    }
+
+    // Demonstrate comparison using two values and units
+    public static boolean demonstrateLengthComparison(
+            double firstValue, LengthUnit firstUnit,
+            double secondValue, LengthUnit secondUnit) {
+
+        QuantityLength first =
+                new QuantityLength(firstValue, firstUnit);
+
+        QuantityLength second =
+                new QuantityLength(secondValue, secondUnit);
+
+        return demonstrateLengthEquality(first, second);
     }
 }

@@ -290,4 +290,115 @@ class QuantityMeasurementAppTest {
         assertEquals(yards, inches);
     }
 
+    // UC5: Unit-to-Unit Conversion Tests
+
+    @Test
+    void givenOneFeet_WhenConvertedToInches_ShouldReturnTwelveInches() {
+        assertEquals(12.0,
+                QuantityLength.convert(1, LengthUnit.FEET, LengthUnit.INCHES),
+                1e-6);
+    }
+
+    @Test
+    void givenTwentyFourInches_WhenConvertedToFeet_ShouldReturnTwoFeet() {
+        assertEquals(2.0,
+                QuantityLength.convert(24, LengthUnit.INCHES, LengthUnit.FEET),
+                1e-6);
+    }
+
+    @Test
+    void givenThreeYards_WhenConvertedToFeet_ShouldReturnNineFeet() {
+        assertEquals(9.0,
+                QuantityLength.convert(3, LengthUnit.YARDS, LengthUnit.FEET),
+                1e-6);
+    }
+
+    @Test
+    void givenOneYard_WhenConvertedToInches_ShouldReturnThirtySixInches() {
+        assertEquals(36.0,
+                QuantityLength.convert(1, LengthUnit.YARDS, LengthUnit.INCHES),
+                1e-6);
+    }
+
+    @Test
+    void givenSixFeet_WhenConvertedToYards_ShouldReturnTwoYards() {
+        assertEquals(2.0,
+                QuantityLength.convert(6, LengthUnit.FEET, LengthUnit.YARDS),
+                1e-6);
+    }
+
+    @Test
+    void givenTwoPointFiveFourCentimeters_WhenConvertedToInches_ShouldReturnOneInch() {
+        assertEquals(1.0,
+                QuantityLength.convert(2.54, LengthUnit.CENTIMETERS, LengthUnit.INCHES),
+                1e-6);
+    }
+
+    @Test
+    void givenZeroFeet_WhenConvertedToInches_ShouldReturnZero() {
+        assertEquals(0.0,
+                QuantityLength.convert(0, LengthUnit.FEET, LengthUnit.INCHES),
+                1e-6);
+    }
+
+    @Test
+    void givenNegativeOneFeet_WhenConvertedToInches_ShouldReturnNegativeTwelve() {
+        assertEquals(-12.0,
+                QuantityLength.convert(-1, LengthUnit.FEET, LengthUnit.INCHES),
+                1e-6);
+    }
+
+    @Test
+    void givenFiveFeet_WhenConvertedToSameUnit_ShouldReturnFiveFeet() {
+        assertEquals(5.0,
+                QuantityLength.convert(5, LengthUnit.FEET, LengthUnit.FEET),
+                1e-6);
+    }
+
+    @Test
+    void givenYards_WhenConvertedToInchesAndBack_ShouldReturnOriginalValue() {
+        double inches = QuantityLength.convert(
+                2.5, LengthUnit.YARDS, LengthUnit.INCHES);
+
+        double yards = QuantityLength.convert(
+                inches, LengthUnit.INCHES, LengthUnit.YARDS);
+
+        assertEquals(2.5, yards, 1e-6);
+    }
+
+    @Test
+    void givenNaNValue_WhenConverted_ShouldThrowException() {
+        assertThrows(IllegalArgumentException.class,
+                () -> QuantityLength.convert(
+                        Double.NaN, LengthUnit.FEET, LengthUnit.INCHES));
+    }
+
+    @Test
+    void givenInfiniteValue_WhenConverted_ShouldThrowException() {
+        assertThrows(IllegalArgumentException.class,
+                () -> QuantityLength.convert(
+                        Double.POSITIVE_INFINITY, LengthUnit.FEET, LengthUnit.INCHES));
+    }
+
+    @Test
+    void givenNullSourceUnit_WhenConverted_ShouldThrowException() {
+        assertThrows(IllegalArgumentException.class,
+                () -> QuantityLength.convert(1, null, LengthUnit.INCHES));
+    }
+
+    @Test
+    void givenNullTargetUnit_WhenConverted_ShouldThrowException() {
+        assertThrows(IllegalArgumentException.class,
+                () -> QuantityLength.convert(1, LengthUnit.FEET, null));
+    }
+
+    @Test
+    void givenQuantity_WhenConvertedToTargetUnit_ShouldReturnNewQuantity() {
+        QuantityLength quantity = new QuantityLength(2, LengthUnit.FEET);
+
+        QuantityLength converted = quantity.convertTo(LengthUnit.INCHES);
+
+        assertEquals(24.0, converted.getValue(), 1e-6);
+        assertEquals("24.0 INCHES", converted.toString());
+    }
 }
