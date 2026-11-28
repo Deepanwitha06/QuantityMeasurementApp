@@ -3,11 +3,34 @@ package com.quantitymeasurement;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.function.DoubleBinaryOperator;
 
 public class Quantity<U extends IMeasurable> {
 
     private final double value;
     private final U unit;
+
+    // UC13: Arithmetic operation enum using lambda expressions
+    private enum ArithmeticOperation {
+        ADD((a, b) -> a + b),
+        SUBTRACT((a, b) -> a - b),
+        DIVIDE((a, b) -> {
+            if (b == 0.0) {
+                throw new ArithmeticException("Cannot divide by zero quantity");
+            }
+            return a / b;
+        });
+
+        private final DoubleBinaryOperator computation;
+
+        ArithmeticOperation(DoubleBinaryOperator computation) {
+            this.computation = computation;
+        }
+
+        private double compute(double first, double second) {
+            return computation.applyAsDouble(first, second);
+        }
+    }
 
     public Quantity(double value, U unit) {
         if (!Double.isFinite(value)) {
@@ -80,115 +103,76 @@ public class Quantity<U extends IMeasurable> {
         return new Quantity<>(convertedValue, targetUnit);
     }
 
+    // UC13: Addition using the first operand's unit
     public Quantity<U> add(Quantity<U> other) {
-        validateOther(other, "add");
 
-        double firstBaseValue = unit.convertToBaseUnit(value);
-        double secondBaseValue =
-                other.unit.convertToBaseUnit(other.value);
+        double result = performBaseArithmetic(
+                other, unit, true, ArithmeticOperation.ADD);
 
-        double sum = firstBaseValue + secondBaseValue;
-        double result = unit.convertFromBaseUnit(sum);
+        double convertedResult = unit.convertFromBaseUnit(result);
 
-        if (!Double.isFinite(result)) {
+        if (!Double.isFinite(convertedResult)) {
             throw new IllegalArgumentException(
                     "Addition result is outside the supported numeric range");
         }
 
-        return new Quantity<>(result, unit);
+        return new Quantity<>(convertedResult, unit);
     }
 
+    // UC13: Addition with an explicit target unit
     public Quantity<U> addWithTargetUnit(
             Quantity<U> other, U targetUnit) {
 
-        if (targetUnit == null) {
-            throw new IllegalArgumentException("Target unit cannot be null");
-        }
+        double result = performBaseArithmetic(
+                other, targetUnit, true, ArithmeticOperation.ADD);
 
-        if (!unit.getClass().equals(targetUnit.getClass())) {
+        double convertedResult =
+                targetUnit.convertFromBaseUnit(result);
+
+        if (!Double.isFinite(convertedResult)) {
             throw new IllegalArgumentException(
-                    "Target unit belongs to a different measurement category");
+                    "Addition result is outside the supported numeric range");
         }
 
-        return this.add(other).convertTo(targetUnit);
+        return new Quantity<>(convertedResult, targetUnit);
     }
 
-    // UC12: Subtraction with implicit target unit
+    // UC13: Subtraction using the first operand's unit
     public Quantity<U> subtract(Quantity<U> other) {
         return subtract(other, unit);
     }
 
-    // UC12: Subtraction with explicit target unit
+    // UC13: Subtraction with an explicit target unit
     public Quantity<U> subtract(Quantity<U> other, U targetUnit) {
 
-        validateOther(other, "subtract");
+        double result = performBaseArithmetic(
+                other, targetUnit, true, ArithmeticOperation.SUBTRACT);
 
-        if (targetUnit == null) {
-            throw new IllegalArgumentException("Target unit cannot be null");
-        }
+        double convertedResult =
+                targetUnit.convertFromBaseUnit(result);
 
-        if (!unit.getClass().equals(targetUnit.getClass())) {
-            throw new IllegalArgumentException(
-                    "Target unit belongs to a different measurement category");
-        }
-
-        double firstBaseValue = unit.convertToBaseUnit(value);
-        double secondBaseValue =
-                other.unit.convertToBaseUnit(other.value);
-
-        if (!Double.isFinite(firstBaseValue)
-                || !Double.isFinite(secondBaseValue)) {
-            throw new IllegalArgumentException(
-                    "Base unit value is outside the supported numeric range");
-        }
-
-        double difference = firstBaseValue - secondBaseValue;
-        double result = targetUnit.convertFromBaseUnit(difference);
-
-        if (!Double.isFinite(result)) {
+        if (!Double.isFinite(convertedResult)) {
             throw new IllegalArgumentException(
                     "Subtraction result is outside the supported numeric range");
         }
 
-        // Round subtraction result to two decimal places
-        result = BigDecimal.valueOf(result)
-                .setScale(2, RoundingMode.HALF_UP)
-                .doubleValue();
+        convertedResult = roundToTwoDecimals(convertedResult);
 
-        return new Quantity<>(result, targetUnit);
+        return new Quantity<>(convertedResult, targetUnit);
     }
 
-    // UC12: Division returns a dimensionless double
+    // UC13: Division returns a dimensionless double
     public double divide(Quantity<U> other) {
 
-        validateOther(other, "divide");
-
-        double firstBaseValue = unit.convertToBaseUnit(value);
-        double secondBaseValue =
-                other.unit.convertToBaseUnit(other.value);
-
-        if (!Double.isFinite(firstBaseValue)
-                || !Double.isFinite(secondBaseValue)) {
-            throw new IllegalArgumentException(
-                    "Base unit value is outside the supported numeric range");
-        }
-
-        if (secondBaseValue == 0.0) {
-            throw new ArithmeticException("Cannot divide by zero quantity");
-        }
-
-        double result = firstBaseValue / secondBaseValue;
-
-        if (!Double.isFinite(result)) {
-            throw new ArithmeticException(
-                    "Division result is outside the supported numeric range");
-        }
-
-        return result;
+        return performBaseArithmetic(
+                other, null, false, ArithmeticOperation.DIVIDE);
     }
 
-    // Common validation for arithmetic operations
-    private void validateOther(Quantity<U> other, String operation) {
+    // UC13: Centralized validation helper
+    private void validateArithmeticOperands(
+            Quantity<U> other,
+            U targetUnit,
+            boolean targetUnitRequired) {
 
         if (other == null) {
             throw new IllegalArgumentException("Quantity cannot be null");
@@ -196,9 +180,68 @@ public class Quantity<U extends IMeasurable> {
 
         if (!unit.getClass().equals(other.unit.getClass())) {
             throw new IllegalArgumentException(
-                    "Cannot " + operation
-                            + " different measurement categories");
+                    "Cannot perform arithmetic on different measurement categories");
         }
+
+        if (!Double.isFinite(value) || !Double.isFinite(other.value)) {
+            throw new IllegalArgumentException("Value must be finite");
+        }
+
+        if (targetUnitRequired) {
+            if (targetUnit == null) {
+                throw new IllegalArgumentException(
+                        "Target unit cannot be null");
+            }
+
+            if (!unit.getClass().equals(targetUnit.getClass())) {
+                throw new IllegalArgumentException(
+                        "Target unit belongs to a different measurement category");
+            }
+        }
+    }
+
+    // UC13: Centralized base-unit arithmetic helper
+    private double performBaseArithmetic(
+            Quantity<U> other,
+            U targetUnit,
+            boolean targetUnitRequired,
+            ArithmeticOperation operation) {
+
+        validateArithmeticOperands(
+                other, targetUnit, targetUnitRequired);
+
+        double firstBaseValue = unit.convertToBaseUnit(value);
+
+        double secondBaseValue =
+                other.unit.convertToBaseUnit(other.value);
+
+        if (!Double.isFinite(firstBaseValue)
+                || !Double.isFinite(secondBaseValue)) {
+            throw new IllegalArgumentException(
+                    "Base unit value is outside the supported numeric range");
+        }
+
+        double result = operation.compute(
+                firstBaseValue, secondBaseValue);
+
+        if (!Double.isFinite(result)) {
+            if (operation == ArithmeticOperation.DIVIDE) {
+                throw new ArithmeticException(
+                        "Division result is outside the supported numeric range");
+            }
+
+            throw new IllegalArgumentException(
+                    "Arithmetic result is outside the supported numeric range");
+        }
+
+        return result;
+    }
+
+    // UC13: Centralized rounding helper
+    private double roundToTwoDecimals(double value) {
+        return BigDecimal.valueOf(value)
+                .setScale(2, RoundingMode.HALF_UP)
+                .doubleValue();
     }
 
     @Override
