@@ -5,6 +5,9 @@ import com.quantitymeasurement.Quantity;
 import com.quantitymeasurement.entity.QuantityMeasurementEntity;
 import com.quantitymeasurement.repository.QuantityMeasurementRepository;
 
+import java.util.List;
+import java.util.Optional;
+
 public class QuantityMeasurementServiceImpl
         implements QuantityMeasurementService {
 
@@ -106,6 +109,32 @@ public class QuantityMeasurementServiceImpl
         saveMeasurement("DIVIDE", first, second, result, "ratio");
 
         return result;
+    }
+
+    @Override
+    public List<QuantityMeasurementEntity> getMeasurementHistory() {
+        return repository.findAll();
+    }
+
+    @Override
+    public List<QuantityMeasurementEntity> getMeasurementsByOperation(
+            String operation) {
+        return repository.findByOperation(operation);
+    }
+
+    @Override
+    public Optional<QuantityMeasurementEntity> getMeasurementById(String id) {
+        return repository.findById(id);
+    }
+
+    @Override
+    public void deleteMeasurementById(String id) {
+        repository.deleteById(id);
+    }
+
+    @Override
+    public long getMeasurementCount() {
+        return repository.count();
     }
 
     private <U extends IMeasurable> void saveMeasurement(

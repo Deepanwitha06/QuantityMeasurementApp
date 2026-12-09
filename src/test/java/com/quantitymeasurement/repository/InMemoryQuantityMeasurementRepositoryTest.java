@@ -73,4 +73,20 @@ class InMemoryQuantityMeasurementRepositoryTest {
     void testFindNonExistingMeasurement() {
         assertTrue(repository.findById("invalid-id").isEmpty());
     }
+
+    @Test
+    void testFindByOperationAndCountAndDeleteAll() {
+        repository.save(new QuantityMeasurementEntity(
+                "ADD", 1.0, "FEET", 1.0, "FEET", 2.0, "FEET"
+        ));
+        repository.save(new QuantityMeasurementEntity(
+                "SUBTRACT", 2.0, "FEET", 1.0, "FEET", 1.0, "FEET"
+        ));
+
+        assertEquals(2L, repository.count());
+        assertEquals(1, repository.findByOperation("add").size());
+
+        repository.deleteAll();
+        assertEquals(0L, repository.count());
+    }
 }

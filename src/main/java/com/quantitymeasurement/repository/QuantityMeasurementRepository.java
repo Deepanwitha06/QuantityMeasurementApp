@@ -14,5 +14,11 @@ public interface QuantityMeasurementRepository {
 
     Optional<QuantityMeasurementEntity> findById(String id);
 
+    List<QuantityMeasurementEntity> findByOperation(String operation);
+
+    long count();
+
     void deleteById(String id);
+
+    void deleteAll();
 }

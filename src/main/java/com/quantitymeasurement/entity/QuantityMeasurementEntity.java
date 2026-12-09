@@ -1,3 +1,4 @@
+
 package com.quantitymeasurement.entity;
 
 import java.time.LocalDateTime;
@@ -15,6 +16,7 @@ public class QuantityMeasurementEntity {
     private final String resultUnit;
     private final LocalDateTime createdAt;
 
+    // Existing constructor - maintains backward compatibility
     public QuantityMeasurementEntity(
             String operation,
             double firstValue,
@@ -24,7 +26,32 @@ public class QuantityMeasurementEntity {
             double resultValue,
             String resultUnit) {
 
-        this.id = UUID.randomUUID().toString();
+        this(
+                UUID.randomUUID().toString(),
+                operation,
+                firstValue,
+                firstUnit,
+                secondValue,
+                secondUnit,
+                resultValue,
+                resultUnit,
+                LocalDateTime.now()
+        );
+    }
+
+    // New constructor - used when retrieving records from MySQL
+    public QuantityMeasurementEntity(
+            String id,
+            String operation,
+            double firstValue,
+            String firstUnit,
+            double secondValue,
+            String secondUnit,
+            double resultValue,
+            String resultUnit,
+            LocalDateTime createdAt) {
+
+        this.id = id;
         this.operation = operation;
         this.firstValue = firstValue;
         this.firstUnit = firstUnit;
@@ -32,7 +59,7 @@ public class QuantityMeasurementEntity {
         this.secondUnit = secondUnit;
         this.resultValue = resultValue;
         this.resultUnit = resultUnit;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = createdAt;
     }
 
     public String getId() {

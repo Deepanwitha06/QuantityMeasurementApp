@@ -284,12 +284,14 @@ public class QuantityMeasurementApp {
         return result;
     }
 
+
     public static void main(String[] args) {
 
         com.quantitymeasurement.repository.QuantityMeasurementRepository
                 repository =
-                new com.quantitymeasurement.repository
-                        .InMemoryQuantityMeasurementRepository();
+                com.quantitymeasurement.config
+                        .QuantityMeasurementRepositoryFactory
+                        .createRepository();
 
         com.quantitymeasurement.service.QuantityMeasurementService
                 service =
@@ -303,5 +305,8 @@ public class QuantityMeasurementApp {
 
         System.out.println("Quantity Measurement Application Started");
         System.out.println("N-Tier Architecture Initialized Successfully");
+        System.out.println("Repository Initialized: "
+                + repository.getClass().getSimpleName());
     }
+
 }

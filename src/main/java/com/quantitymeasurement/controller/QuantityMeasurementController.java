@@ -3,8 +3,12 @@ package com.quantitymeasurement.controller;
 import com.quantitymeasurement.IMeasurable;
 import com.quantitymeasurement.Quantity;
 import com.quantitymeasurement.dto.QuantityDTO;
+import com.quantitymeasurement.entity.QuantityMeasurementEntity;
 import com.quantitymeasurement.model.QuantityModel;
 import com.quantitymeasurement.service.QuantityMeasurementService;
+
+import java.util.List;
+import java.util.Optional;
 
 public class QuantityMeasurementController {
 
@@ -85,6 +89,23 @@ public class QuantityMeasurementController {
                 dto.getUnit(),
                 dto.getCategory()
         );
+    }
+
+    public List<QuantityMeasurementEntity> getMeasurementHistory() {
+        return service.getMeasurementHistory();
+    }
+
+    public List<QuantityMeasurementEntity> getMeasurementsByOperation(
+            String operation) {
+        return service.getMeasurementsByOperation(operation);
+    }
+
+    public Optional<QuantityMeasurementEntity> getMeasurementById(String id) {
+        return service.getMeasurementById(id);
+    }
+
+    public void deleteMeasurementById(String id) {
+        service.deleteMeasurementById(id);
     }
 
     private <U extends IMeasurable> QuantityDTO toDTO(

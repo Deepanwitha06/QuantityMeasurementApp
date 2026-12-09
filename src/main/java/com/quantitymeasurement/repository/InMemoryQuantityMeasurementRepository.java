@@ -33,8 +33,29 @@ public class InMemoryQuantityMeasurementRepository
     }
 
     @Override
+    public List<QuantityMeasurementEntity> findByOperation(String operation) {
+        if (operation == null) {
+            return List.of();
+        }
+        return measurements.stream()
+                .filter(measurement ->
+                        operation.equalsIgnoreCase(measurement.getOperation()))
+                .toList();
+    }
+
+    @Override
+    public long count() {
+        return measurements.size();
+    }
+
+    @Override
     public void deleteById(String id) {
         measurements.removeIf(
                 measurement -> measurement.getId().equals(id));
+    }
+
+    @Override
+    public void deleteAll() {
+        measurements.clear();
     }
 }
