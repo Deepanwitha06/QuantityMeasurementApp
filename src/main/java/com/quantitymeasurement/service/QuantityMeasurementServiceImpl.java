@@ -4,10 +4,13 @@ import com.quantitymeasurement.IMeasurable;
 import com.quantitymeasurement.Quantity;
 import com.quantitymeasurement.entity.QuantityMeasurementEntity;
 import com.quantitymeasurement.repository.QuantityMeasurementRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
+@Service
 public class QuantityMeasurementServiceImpl
         implements QuantityMeasurementService {
 
@@ -19,6 +22,7 @@ public class QuantityMeasurementServiceImpl
     }
 
     @Override
+    @Transactional
     public <U extends IMeasurable> boolean compare(
             Quantity<U> first,
             Quantity<U> second) {
@@ -32,6 +36,7 @@ public class QuantityMeasurementServiceImpl
     }
 
     @Override
+    @Transactional
     public <U extends IMeasurable> Quantity<U> convert(
             Quantity<U> quantity,
             U targetUnit) {
@@ -45,6 +50,7 @@ public class QuantityMeasurementServiceImpl
     }
 
     @Override
+    @Transactional
     public <U extends IMeasurable> Quantity<U> add(
             Quantity<U> first,
             Quantity<U> second) {
@@ -58,6 +64,7 @@ public class QuantityMeasurementServiceImpl
     }
 
     @Override
+    @Transactional
     public <U extends IMeasurable> Quantity<U> add(
             Quantity<U> first,
             Quantity<U> second,
@@ -73,6 +80,7 @@ public class QuantityMeasurementServiceImpl
     }
 
     @Override
+    @Transactional
     public <U extends IMeasurable> Quantity<U> subtract(
             Quantity<U> first,
             Quantity<U> second) {
@@ -86,6 +94,7 @@ public class QuantityMeasurementServiceImpl
     }
 
     @Override
+    @Transactional
     public <U extends IMeasurable> Quantity<U> subtract(
             Quantity<U> first,
             Quantity<U> second,
@@ -100,6 +109,7 @@ public class QuantityMeasurementServiceImpl
     }
 
     @Override
+    @Transactional
     public <U extends IMeasurable> double divide(
             Quantity<U> first,
             Quantity<U> second) {
@@ -112,29 +122,49 @@ public class QuantityMeasurementServiceImpl
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<QuantityMeasurementEntity> getMeasurementHistory() {
         return repository.findAll();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<QuantityMeasurementEntity> getMeasurementsByOperation(
             String operation) {
         return repository.findByOperation(operation);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<QuantityMeasurementEntity> getMeasurementById(String id) {
         return repository.findById(id);
     }
 
     @Override
+    @Transactional
     public void deleteMeasurementById(String id) {
         repository.deleteById(id);
     }
 
     @Override
+    @Transactional
+    public void deleteAllMeasurements() {
+        repository.deleteAll();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public long getMeasurementCount() {
         return repository.count();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long getMeasurementCountByOperation(String operation) {
+        if (operation == null || operation.isBlank()) {
+            return 0L;
+        }
+        return repository.findByOperation(operation).size();
     }
 
     private <U extends IMeasurable> void saveMeasurement(

@@ -1,4 +1,3 @@
-
 package com.quantitymeasurement.service;
 
 import com.quantitymeasurement.IMeasurable;
@@ -48,5 +47,9 @@ public interface QuantityMeasurementService {
 
     void deleteMeasurementById(String id);
 
+    void deleteAllMeasurements();
+
     long getMeasurementCount();
+
+    long getMeasurementCountByOperation(String operation);
 }
