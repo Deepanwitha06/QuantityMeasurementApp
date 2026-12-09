@@ -1,20 +1,61 @@
-
 package com.quantitymeasurement.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+@Entity
+@Table(
+        name = "quantity_measurements",
+        indexes = {
+                @Index(
+                        name = "idx_quantity_measurements_created_at",
+                        columnList = "created_at"
+                ),
+                @Index(
+                        name = "idx_quantity_measurements_operation",
+                        columnList = "operation"
+                )
+        }
+)
 public class QuantityMeasurementEntity {
 
-    private final String id;
-    private final String operation;
-    private final double firstValue;
-    private final String firstUnit;
-    private final double secondValue;
-    private final String secondUnit;
-    private final double resultValue;
-    private final String resultUnit;
-    private final LocalDateTime createdAt;
+    @Id
+    @Column(name = "id", length = 36, nullable = false, updatable = false)
+    private String id;
+
+    @Column(name = "operation", length = 50, nullable = false)
+    private String operation;
+
+    @Column(name = "operand1_value", nullable = false)
+    private double firstValue;
+
+    @Column(name = "first_unit", length = 50, nullable = false)
+    private String firstUnit;
+
+    @Column(name = "operand2_value", nullable = false)
+    private double secondValue;
+
+    @Column(name = "second_unit", length = 50, nullable = false)
+    private String secondUnit;
+
+    @Column(name = "result_value", nullable = false)
+    private double resultValue;
+
+    @Column(name = "result_unit", length = 50, nullable = false)
+    private String resultUnit;
+
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
+
+    protected QuantityMeasurementEntity() {
+    }
 
     // Existing constructor - maintains backward compatibility
     public QuantityMeasurementEntity(
@@ -39,7 +80,7 @@ public class QuantityMeasurementEntity {
         );
     }
 
-    // New constructor - used when retrieving records from MySQL
+    // Constructor - used when retrieving records from relational database
     public QuantityMeasurementEntity(
             String id,
             String operation,
@@ -60,6 +101,16 @@ public class QuantityMeasurementEntity {
         this.resultValue = resultValue;
         this.resultUnit = resultUnit;
         this.createdAt = createdAt;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.id == null) {
+            this.id = UUID.randomUUID().toString();
+        }
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
     }
 
     public String getId() {
