@@ -3,6 +3,10 @@ package com.quantitymeasurement.service;
 
 import com.quantitymeasurement.IMeasurable;
 import com.quantitymeasurement.Quantity;
+import com.quantitymeasurement.entity.QuantityMeasurementEntity;
+
+import java.util.List;
+import java.util.Optional;
 
 public interface QuantityMeasurementService {
 
@@ -35,4 +39,14 @@ public interface QuantityMeasurementService {
     <U extends IMeasurable> double divide(
             Quantity<U> first,
             Quantity<U> second);
+
+    List<QuantityMeasurementEntity> getMeasurementHistory();
+
+    List<QuantityMeasurementEntity> getMeasurementsByOperation(String operation);
+
+    Optional<QuantityMeasurementEntity> getMeasurementById(String id);
+
+    void deleteMeasurementById(String id);
+
+    long getMeasurementCount();
 }
